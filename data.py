@@ -1,0 +1,127 @@
+"""Curated career knowledge base. Used for grounding the AI and for offline mode."""
+
+# id: (name, learn task, practice task, free resource, interview question, key points, quiz)
+# quiz items: (question, correct, wrong, wrong)
+def S(name, learn, practice, url, iq, keys, q1, q2):
+    return dict(name=name, learn=learn, practice=practice, url=url,
+                interview=iq, keys=keys, quiz=[q1, q2])
+
+SKILLS = {
+ "python": S("Python", "Study functions, data structures, files and OOP", "Solve 10 problems and write a small CLI tool",
+   "https://docs.python.org/3/tutorial/", "What is the difference between a list and a tuple?", ["mutable","immutable","hashable","performance"],
+   ("Which type is immutable?", "tuple", "list", "dict"), ("What does len({1,1,2}) return?", "2", "3", "1")),
+ "math": S("Mathematics (Linear Algebra & Calculus)", "Learn vectors, matrices, derivatives and gradients", "Implement gradient descent by hand",
+   "https://www.khanacademy.org/math/linear-algebra", "Why are gradients important in machine learning?", ["derivative","minimise","loss","direction","update"],
+   ("The shape of a (2x3) matrix times a (3x4) matrix is", "2x4", "3x3", "4x2"), ("The derivative of x squared is", "2x", "x", "x cubed / 3")),
+ "stats": S("Statistics & Probability", "Learn distributions, sampling and hypothesis testing", "Analyse a dataset and test one hypothesis",
+   "https://www.khanacademy.org/math/statistics-probability", "Explain a p-value in simple words.", ["probability","null hypothesis","observed","significance"],
+   ("Which measure is least affected by outliers?", "Median", "Mean", "Range"), ("Two independent fair coins both show heads with probability", "0.25", "0.5", "0.75")),
+ "data": S("Data Analysis (Pandas)", "Learn data cleaning, grouping and joins with Pandas", "Clean a messy CSV and report 5 insights",
+   "https://pandas.pydata.org/docs/getting_started/", "How would you handle missing values?", ["drop","impute","mean","median","why missing"],
+   ("Which Pandas method summarises rows by category?", "groupby", "reshape", "astype"), ("df.isna().sum() reports", "missing values per column", "duplicate rows", "column types")),
+ "viz": S("Data Visualisation", "Learn chart selection and dashboard design", "Build a one-page dashboard from public data",
+   "https://matplotlib.org/stable/tutorials/", "How do you choose the right chart?", ["comparison","trend","distribution","audience","relationship"],
+   ("Best chart for a trend over time", "Line chart", "Pie chart", "Scatter of categories"), ("Best chart to show a distribution", "Histogram", "Line chart", "Gauge")),
+ "sql": S("SQL & Databases", "Learn SELECT, JOIN, GROUP BY, keys and indexes", "Design a 4-table schema and write 15 queries",
+   "https://sqlbolt.com/", "Explain INNER JOIN versus LEFT JOIN.", ["matching","all rows","left","null"],
+   ("Which clause filters grouped results?", "HAVING", "WHERE", "ORDER BY"), ("A primary key must be", "unique and not null", "a number", "a foreign key")),
+ "ml": S("Machine Learning", "Learn regression, classification, evaluation and overfitting", "Train and compare 3 models on one dataset",
+   "https://developers.google.com/machine-learning/crash-course", "What is overfitting and how do you reduce it?", ["training","unseen","regularisation","cross-validation","more data"],
+   ("High training but low test accuracy indicates", "overfitting", "underfitting", "data cleaning"), ("For imbalanced fraud data, a better metric than accuracy is", "F1 score", "training time", "row count")),
+ "dl": S("Deep Learning & GenAI", "Learn neural networks, transformers and prompting", "Build a text or image classifier",
+   "https://course.fast.ai/", "Why do neural networks need activation functions?", ["non-linear","complex","relu","linear"],
+   ("Which adds non-linearity?", "ReLU", "Batch size", "Epoch"), ("Transformers rely mainly on", "attention", "decision trees", "k-means")),
+ "mlops": S("Model Deployment", "Learn model serving, APIs and containers", "Deploy a model behind a REST endpoint",
+   "https://fastapi.tiangolo.com/tutorial/", "How would you deploy and monitor a model?", ["api","container","monitor","drift","version"],
+   ("Data drift means", "input data changes over time", "the disk is full", "code is reformatted"), ("A common way to expose a model to apps is", "a REST API", "a screenshot", "a spreadsheet macro")),
+ "html": S("HTML & CSS", "Learn semantic HTML, flexbox, grid and responsive design", "Build a responsive landing page",
+   "https://web.dev/learn/css", "What is the CSS box model?", ["content","padding","border","margin"],
+   ("Which is a semantic element?", "<article>", "<div>", "<span>"), ("Which is used for one-dimensional layout?", "Flexbox", "z-index", "opacity")),
+ "js": S("JavaScript", "Learn closures, async/await, DOM and fetch", "Build an app that consumes a public API",
+   "https://javascript.info/", "What is a closure?", ["function","scope","remembers","variable"],
+   ("typeof null returns", "object", "null", "undefined"), ("await can pause", "an async function", "the whole browser", "CSS rendering")),
+ "react": S("React", "Learn components, props, state and effects", "Build a multi-page React app",
+   "https://react.dev/learn", "What is the difference between props and state?", ["parent","read-only","component","update","render"],
+   ("State updates cause", "a re-render", "a page reload", "a database write"), ("List items in React need", "a stable key", "an id attribute only", "inline styles")),
+ "backend": S("Backend Development", "Learn routing, middleware, auth and validation", "Build a CRUD service with login",
+   "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side", "How do you secure user authentication?", ["hash","salt","token","https","session"],
+   ("Passwords should be stored", "as salted hashes", "as plain text", "as base64"), ("HTTP status for a missing resource", "404", "200", "301")),
+ "api": S("REST APIs", "Learn HTTP methods, status codes and API design", "Document and test 6 endpoints",
+   "https://restfulapi.net/", "Explain PUT versus PATCH.", ["replace","partial","update","idempotent"],
+   ("Which method normally creates a resource?", "POST", "GET", "HEAD"), ("A GET request should be", "safe (no changes)", "destructive", "always encrypted by itself")),
+ "git": S("Git & GitHub", "Learn commits, branches, merges and pull requests", "Push a project with a clear README and a PR",
+   "https://git-scm.com/book/en/v2", "How do you resolve a merge conflict?", ["conflict","markers","edit","commit","communicate"],
+   ("Which command creates a local copy of a remote repo?", "git clone", "git init", "git stash"), ("git commit records", "staged changes", "all files on disk", "remote changes")),
+ "dsa": S("Data Structures & Algorithms", "Study arrays, hashing, trees, graphs and complexity", "Solve 20 problems and note patterns",
+   "https://neetcode.io/roadmap", "When would you use a hash map?", ["lookup","o(1)","key","count","collision"],
+   ("Binary search runs in", "O(log n)", "O(n)", "O(n squared)"), ("A queue is", "first in, first out", "last in, first out", "sorted order")),
+ "linux": S("Linux & Networking", "Learn the shell, permissions, DNS, TCP and HTTP", "Set up a server and write a shell script",
+   "https://linuxjourney.com/", "What happens when you type a URL in a browser?", ["dns","tcp","tls","http","render"],
+   ("chmod changes", "file permissions", "file contents", "the hostname"), ("DNS maps", "names to IP addresses", "ports to files", "users to groups")),
+ "cloud": S("Cloud Platforms", "Learn compute, storage, IAM and pricing", "Host an app on a free tier",
+   "https://cloud.google.com/docs/get-started", "What is least-privilege access?", ["minimum","permission","role","risk"],
+   ("IAM controls", "who can access what", "screen size", "code style"), ("Object storage suits", "files and backups", "CPU registers", "live video calls only")),
+ "devops": S("Docker & CI/CD", "Learn containers, pipelines and automated testing", "Containerise an app and add a CI workflow",
+   "https://docs.docker.com/get-started/", "What problem do containers solve?", ["consistent","environment","dependencies","isolat","portable"],
+   ("A Docker image is", "a template for containers", "a screenshot", "a virtual network cable"), ("CI mainly", "builds and tests changes automatically", "designs logos", "stores passwords")),
+ "security": S("Security Fundamentals", "Learn OWASP Top 10, encryption and threat modelling", "Audit your own practice app and fix 3 issues",
+   "https://owasp.org/www-project-top-ten/", "What is SQL injection and how do you prevent it?", ["input","query","parameter","prepared","validate"],
+   ("Best defence against SQL injection", "parameterised queries", "longer URLs", "hiding buttons"), ("Hashing differs from encryption because it is", "one-way", "always reversible", "only for images")),
+ "mobile": S("Mobile Development (Flutter/Android)", "Learn widgets, navigation, state and storage", "Build an offline-capable app",
+   "https://docs.flutter.dev/get-started", "How do you manage state in a mobile app?", ["state","widget","rebuild","provider","lifecycle"],
+   ("Flutter apps are written in", "Dart", "Ruby", "PHP"), ("Offline data is commonly kept in", "local storage or SQLite", "the app icon", "DNS")),
+ "design": S("UI/UX Design", "Learn user research, hierarchy, accessibility and Figma", "Redesign one app flow and test with 3 users",
+   "https://www.nngroup.com/articles/", "How do you validate a design?", ["user","test","feedback","iterate","metric"],
+   ("A wireframe shows", "layout and structure", "final database schema", "server logs"), ("Good text contrast mainly improves", "accessibility", "compile speed", "file size")),
+}
+
+def C(name, summary, interests, skills):
+    return dict(name=name, summary=summary, interests=interests, skills=skills)
+
+INTERESTS = ["Artificial Intelligence","Problem Solving","Data & Insights","Building Websites","Visual Design",
+             "Mobile Apps","Cloud & Infrastructure","Cybersecurity","Mathematics","Automation"]
+
+# skills: {skill_id: required level 1-3}
+CAREERS = {
+ "aiml": C("AI/ML Engineer","Build and ship models that learn from data.",["Artificial Intelligence","Mathematics","Problem Solving","Automation"],
+           {"python":3,"math":2,"stats":2,"data":2,"ml":3,"dl":2,"mlops":2,"git":2}),
+ "ds": C("Data Scientist","Turn data into predictions and decisions.",["Data & Insights","Mathematics","Artificial Intelligence","Problem Solving"],
+         {"python":3,"stats":3,"math":2,"data":3,"sql":2,"ml":2,"viz":2,"git":1}),
+ "da": C("Data Analyst","Find trends and explain them clearly.",["Data & Insights","Visual Design","Problem Solving"],
+         {"sql":3,"data":2,"viz":3,"stats":2,"python":1}),
+ "fullstack": C("Full Stack Developer","Build complete web products, front to back.",["Building Websites","Problem Solving","Automation"],
+         {"html":2,"js":3,"react":2,"backend":2,"api":2,"sql":2,"git":2}),
+ "frontend": C("Frontend Developer","Create fast, accessible interfaces.",["Building Websites","Visual Design"],
+         {"html":3,"js":3,"react":3,"api":1,"git":2,"design":1}),
+ "backend": C("Backend Developer","Design the services and data behind products.",["Problem Solving","Building Websites","Automation"],
+         {"python":2,"backend":3,"api":3,"sql":3,"dsa":2,"git":2,"devops":1}),
+ "cloud": C("Cloud / DevOps Engineer","Automate delivery and keep systems running.",["Cloud & Infrastructure","Automation"],
+         {"linux":3,"cloud":3,"devops":3,"git":2,"python":1,"security":1}),
+ "security": C("Cybersecurity Analyst","Find weaknesses and defend systems.",["Cybersecurity","Problem Solving","Cloud & Infrastructure"],
+         {"security":3,"linux":3,"python":1,"cloud":1,"sql":1}),
+ "mobile": C("Mobile App Developer","Build apps people carry everywhere.",["Mobile Apps","Visual Design","Building Websites"],
+         {"mobile":3,"api":2,"dsa":1,"git":2,"design":1}),
+ "uiux": C("UI/UX Designer","Design products that are easy and pleasant to use.",["Visual Design","Building Websites","Mobile Apps"],
+         {"design":3,"html":1,"viz":1}),
+}
+
+def P(title, level, skills, brief, deliverables):
+    return dict(title=title, level=level, skills=skills, brief=brief, deliverables=deliverables)
+
+PROJECTS = [
+ P("Student Marks Analyser",1,["python","data","stats"],"Analyse marks data and spot weak subjects.",["Cleaned dataset","5 insights","README"]),
+ P("House Price Predictor",2,["python","ml","data","math"],"Predict prices and compare regression models.",["Notebook","Model comparison","Error analysis"]),
+ P("Deployed Fake News Classifier",3,["ml","dl","mlops","api"],"Train a text classifier and serve it as an API.",["Model","REST endpoint","Live demo"]),
+ P("Sales Insights Dashboard",1,["sql","viz","data"],"Build a dashboard answering real business questions.",["SQL queries","Dashboard","Summary"]),
+ P("Customer Churn Study",2,["stats","ml","viz","sql"],"Explain who leaves and why.",["EDA","Model","Recommendations"]),
+ P("Personal Portfolio Site",1,["html","js","git","design"],"A responsive site showing your work.",["Responsive pages","Deployed link","Repo"]),
+ P("Task Manager with Login",2,["react","backend","api","sql","js"],"Full CRUD app with authentication.",["React UI","REST API","Database"]),
+ P("Campus Marketplace",3,["react","backend","sql","api","devops"],"Listings, search and chat for students.",["Auth","Search","CI pipeline"]),
+ P("URL Shortener Service",2,["backend","api","sql","dsa"],"A small, well-tested backend service.",["API docs","Tests","Rate limiting"]),
+ P("Containerised App Pipeline",2,["devops","linux","cloud","git"],"Ship an app automatically on every push.",["Dockerfile","CI/CD workflow","Hosted app"]),
+ P("Web App Security Audit",2,["security","linux","python"],"Audit your own deliberately vulnerable practice app.",["Findings report","Fixes","Checklist"]),
+ P("Log Monitoring Script",1,["linux","python","security"],"Flag unusual login patterns in sample logs.",["Script","Sample logs","Report"]),
+ P("Habit Tracker App",1,["mobile","design"],"An offline-first mobile habit tracker.",["3 screens","Local storage","Demo video"]),
+ P("Campus Events App",2,["mobile","api","git","design"],"Mobile app fed by an events API.",["API integration","Navigation","APK"]),
+ P("Redesign a College Portal",1,["design","html"],"Research, redesign and test a real flow.",["User notes","Figma prototype","Test results"]),
+]
