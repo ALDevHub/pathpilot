@@ -5,8 +5,10 @@ try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY))); } catch
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Escape first, then turn the AI's **bold** into real bold and drop heading marks.
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,6} /gm, "");
 const view = html => { $("#view").innerHTML = html; };
-const aiBox = (t, title="AI mentor insight") => t ? `<div class="card ai"><b>${title}</b>\n${esc(t)}</div>` : "";
+const aiBox = (t, title="AI mentor insight") => t ? `<div class="card ai"><b>${title}</b>\n${md(t)}</div>` : "";
 async function api(path, data) {
   $("#busy").hidden = false;
   try {
@@ -143,11 +145,11 @@ async function interviewPage() {
     const answer = $("#ans").value.trim(); if (!answer) return alert("Write an answer first.");
     const r = await api("feedback", {skill:questions[+$("#pick").value].skill, answer});
     S.scores.push(r.score); save(); if (!here("interview")) return;
-    $("#fb").innerHTML = `<div class="card ai"><b>Score ${r.score}/10</b> <span class="tag">${esc(r.source)}</span>\nStrengths: ${esc(r.strengths)}\nImprove: ${esc(r.improve)}</div>`;
+    $("#fb").innerHTML = `<div class="card ai"><b>Score ${r.score}/10</b> <span class="tag">${esc(r.source)}</span>\nStrengths: ${md(r.strengths)}\nImprove: ${md(r.improve)}</div>`;
   };
 }
 function mentorPage() {
-  view(`<h1>Career mentor</h1><p class="sub">Ask anything. The mentor knows your profile and skill gaps.</p><div class="card">${S.chat.map(m=>`<div class="msg ${m.me?"me":""}">${esc(m.text)}</div>`).join("")||"Try: What should I do this week?"}</div>
+  view(`<h1>Career mentor</h1><p class="sub">Ask anything. The mentor knows your profile and skill gaps.</p><div class="card">${S.chat.map(m=>`<div class="msg ${m.me?"me":""}">${md(m.text)}</div>`).join("")||"Try: What should I do this week?"}</div>
   <form class="card" id="f"><label for="m">Your question</label><input id="m" autocomplete="off" maxlength="1000"><br><br><button>Send</button></form>`);
   $("#f").onsubmit = async e => {
     e.preventDefault(); const message = $("#m").value.trim(); if (!message) return;
